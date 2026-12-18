@@ -92,7 +92,7 @@ public static class ServerReloader
 			Rearmer = (Unit)(object)aircraft,
 			Stations = counts
 		};
-		if (!ClientRpcSender.ShouldInvokeLocally((NetworkBehaviour)(object)aircraft, (RpcTarget)1, (INetworkPlayer)null, false))
+		if (!ClientRpcSender.ShouldInvokeLocally((NetworkBehaviour)(object)aircraft, (RpcTarget)1, (INetworkPlayer)null, false, false))
 		{
 			for (int i = 0; i < counts.Length; i++)
 			{

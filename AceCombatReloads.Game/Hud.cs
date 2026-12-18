@@ -157,7 +157,7 @@ public static class Hud
 		textMeshProUGUI.fontStyle = parent.fontStyle;
 		textMeshProUGUI.characterSpacing = parent.characterSpacing;
 		textMeshProUGUI.enableAutoSizing = false;
-		textMeshProUGUI.enableWordWrapping = false;
+		textMeshProUGUI.textWrappingMode = TextWrappingModes.NoWrap;
 		textMeshProUGUI.overflowMode = TextOverflowModes.Overflow;
 		textMeshProUGUI.raycastTarget = false;
 		textMeshProUGUI.richText = true;
