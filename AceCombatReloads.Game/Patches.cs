@@ -23,6 +23,8 @@ public static class Patches
 		Try(h, "Rearmer.ProcessRearmRequest (base rearm refills reserve)", AccessTools.Method(typeof(Rearmer), "ProcessRearmRequest", (Type[])null, (Type[])null), null, "ProcessRearmRequestPostfix");
 		Try(h, "CountermeasureManager.RegisterCountermeasure", AccessTools.Method(typeof(CountermeasureManager), "RegisterCountermeasure", (Type[])null, (Type[])null), null, "RegisterCountermeasurePostfix");
 		Try(h, "CountermeasureManager.DeregisterCountermeasure", AccessTools.Method(typeof(CountermeasureManager), "DeregisterCountermeasure", (Type[])null, (Type[])null), null, "DeregisterCountermeasurePostfix");
+		Try(h, "WeaponStation.Rearm (JATO per-mount rearm & weaponIndex)", AccessTools.Method(typeof(WeaponStation), "Rearm", new Type[1] { typeof(int) }, (Type[])null), "WeaponStationRearmPrefix");
+		Try(h, "MountedJATO.Rearm (prevent mass/drag/RCS stacking)", AccessTools.Method(typeof(MountedJATO), "Rearm", (Type[])null, (Type[])null), "MountedJatoRearmPrefix");
 		Hud.ApplyPatches(h);
 	}
 
@@ -125,5 +127,58 @@ public static class Patches
 	private static void DeregisterCountermeasurePostfix(Countermeasure countermeasure)
 	{
 		ReloadState.DeregisterCountermeasure(countermeasure);
+	}
+
+	// Vanilla WeaponStation.Rearm only treats MountedMissile per-round; MountedJATO falls into the else branch,
+	// which calls Rearm() on EVERY mount (including unfired ones) and never decrements weaponIndex.
+	private static bool WeaponStationRearmPrefix(WeaponStation __instance, int ammoToRearm, ref int ___weaponIndex)
+	{
+		if (__instance.Weapons == null || __instance.Weapons.Count == 0 || !(__instance.Weapons[0] is MountedJATO))
+		{
+			return true;
+		}
+		__instance.FullAmmo = 0;
+		foreach (Weapon weapon in __instance.Weapons)
+		{
+			__instance.FullAmmo += weapon.GetFullAmmo();
+		}
+		int num = 0;
+		for (int i = __instance.Weapons.Count - 1; i >= 0; i--)
+		{
+			if (__instance.Weapons[i].GetAmmoLoaded() != 1)
+			{
+				__instance.Weapons[i].Rearm(1, __instance);
+				num++;
+				___weaponIndex--;
+				if (num >= ammoToRearm)
+				{
+					break;
+				}
+			}
+		}
+		___weaponIndex = Mathf.Max(___weaponIndex, 0);
+		__instance.AccountAmmo();
+		__instance.Reloading = false;
+		__instance.Updated();
+		return false;
+	}
+
+	// Vanilla MountedJATO.Rearm never checks `fired`, adds `fuelMass` (while Thrust subtracts `massPerRound`),
+	// and unconditionally adds drag and RCS (which Thrust never removes). Guard unfired mounts and restore
+	// only the exact massPerRound without stacking drag or RCS.
+	private static bool MountedJatoRearmPrefix(MountedJATO __instance, ref bool ___fired, Hardpoint ___hardpoint, WeaponMount ___mount)
+	{
+		if (!___fired)
+		{
+			return false;
+		}
+		___fired = false;
+		__instance.ammo = 1;
+		if (___hardpoint != null && ___mount != null && ___mount.info != null)
+		{
+			___hardpoint.ModifyMass(___mount.info.massPerRound);
+		}
+		__instance.ReportReloading(reloading: false);
+		return false;
 	}
 }

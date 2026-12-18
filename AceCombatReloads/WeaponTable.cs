@@ -92,5 +92,7 @@ public static class WeaponTable
 		("GPO-N", 128f, 4),
 		("76mm Guided Shell", 3f, 500),
 		("Eyeball Mk.II", 8f, 32),
+		("JAL Rockets", 24f, 8),
+		("JATO Rockets", 24f, 8),
 	};
 }

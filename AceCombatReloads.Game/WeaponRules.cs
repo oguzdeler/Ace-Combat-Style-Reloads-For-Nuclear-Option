@@ -140,7 +140,7 @@ public static class WeaponRules
 		{
 			if (!((Object)(object)val == (Object)null) && !(val.massPerRound <= 0f) && !val.cargo && !val.troops && !val.sling && !val.jammer && !val.energy && hashSet.Add(((Object)val).name))
 			{
-				Plugin.Log.LogInfo((object)($"[weapons] {val.weaponName} ({val.shortName}) cost={val.costPerRound} mass={val.massPerRound} " + $"gun={val.gun} missile={val.missile} bomb={val.bomb} nuclear={val.nuclear}"));
+				Plugin.Log.LogInfo((object)($"[weapons] {val.weaponName} ({val.shortName}) cost={val.costPerRound} mass={val.massPerRound} " + $"gun={val.gun} missile={val.missile} bomb={val.bomb} nuclear={val.nuclear} jato={val.jato}"));
 			}
 		}
 	}

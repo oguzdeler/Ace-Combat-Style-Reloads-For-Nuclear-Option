@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 
 namespace AceCombatReloads;
 
-[BepInPlugin("AceCombatReloads", "Ace Combat Reloads", "1.2.1")]
+[BepInPlugin("AceCombatReloads", "Ace Combat Reloads", "1.3.0")]
 public sealed class Plugin : BaseUnityPlugin
 {
 	public static ManualLogSource Log;
@@ -35,7 +35,7 @@ public sealed class Plugin : BaseUnityPlugin
 		gameObject.hideFlags = HideFlags.HideAndDontSave;
 		Object.DontDestroyOnLoad(gameObject);
 		gameObject.AddComponent<Runner>();
-		Log.LogInfo((object)"Ace Combat Reloads 1.2.1 loaded");
+		Log.LogInfo((object)"Ace Combat Reloads 1.3.0 loaded");
 	}
 }
 
